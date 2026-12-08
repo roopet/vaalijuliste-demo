@@ -1,0 +1,173 @@
+// Iskulausepankki (luonnos 18.11.2026). Lähde: dokumentti "Vaalijulisteiden tyyliohjeet
+// vuosikymmenittäin", välilehti Iskulausepankki. Jokaisella teemalla kolme lausetta:
+// [juhlallinen, toiveikas, leikkisä]. Lauseet ovat uusia, eivät historiallisia julisteita.
+
+export const TEEMAT = [
+  { id: "tyo", nimi: "Työ ja toimeentulo" },
+  { id: "koulutus", nimi: "Koulutus ja sivistys" },
+  { id: "koti", nimi: "Koti ja perhe" },
+  { id: "terveys", nimi: "Terveys ja hyvinvointi" },
+  { id: "luonto", nimi: "Luonto ja ympäristö" },
+  { id: "tasaarvo", nimi: "Tasa-arvo ja oikeudenmukaisuus" },
+  { id: "rauha", nimi: "Rauha ja turvallisuus" },
+  { id: "nuoret", nimi: "Nuoret ja tulevaisuus" },
+];
+
+export const TYYLIT = ["Juhlallinen", "Toiveikas", "Leikkisä"];
+
+export const ISKULAUSEET = {
+  1900: {
+    tyo: ["Kansalaiset! Työlle oikeus ja arvo!", "Työn tekijälle leipä ja lepo!", "Kun kansa kyntää, kansa myös korjatkoon!"],
+    koulutus: ["Walistusta koko kansalle!", "Jokaiselle lapselle kansakoulu!", "Aakkoset ensin, sitten valtiopäivät!"],
+    koti: ["Kodin onni on isänmaan onni!", "Lämmin tupa jokaiselle perheelle!", "Pirttiin valoa, pataan sisältöä!"],
+    terveys: ["Raitis kansa – vahva kansa!", "Puhdas vesi ja terve lapsi joka kylään!", "Terveenä talkoisiin, terveenä vaaliin!"],
+    luonto: ["Suomen maa Suomen kansan hoitoon!", "Pelto viljaa, metsä työtä, kotiseutu kukoistaa!", "Koivu kasvaa, kansa kasvaa!"],
+    tasaarvo: ["Naiset ja miehet! Yhtäläinen ääni, yhtäläinen oikeus!", "Torpparille oma maa, palvelijalle oma vapaa!", "Yksi ääni herralle, yksi ääni rengille!"],
+    rauha: ["Laki ja oikeus maamme turvaksi!", "Rauhassa raivataan, rauhassa rakennetaan!", "Miekat ladon taakse, kynät käteen!"],
+    nuoret: ["Nouskaa, nuoret, uuden ajan aamuun!", "Huomispäivä on kansan päivä!", "Isoäidistä pikkupiikaan – kaikki vaaliin!"],
+  },
+  1910: {
+    tyo: ["Työväki, vaaliin oikeuden puolesta!", "Kahdeksan tunnin työ, kahdeksan tunnin lepo!", "Viiva listaan, voita leipään!"],
+    koulutus: ["Sivistys on vapaan kansan perustus!", "Kansakoulu joka kylään!", "Kirja käteen, vaalilippu toiseen!"],
+    koti: ["Turvatkaa koti, turvatkaa kansa!", "Oma tupa, oma lupa!", "Kun äiti äänestää, koko talo voittaa!"],
+    terveys: ["Kansan terveys on maan voima!", "Maitoa lapsille, lepoa vanhuksille!", "Terve sielu terveessä ruumiissa – ja vaaliuurnalla!"],
+    luonto: ["Isien maa, lasten perintö!", "Metsät, järvet ja pellot koko kansan hyväksi!", "Kuusi kumartaa, kun kansa vaaliin astelee!"],
+    tasaarvo: ["Kaikille sama laki, kaikille sama oikeus!", "Torpan tytöstä kansanedustaja!", "Ei lakki eikä hattu ratkaise – ääni ratkaisee!"],
+    rauha: ["Rauhan ja lain puolesta vaaliin!", "Sovussa rakennamme nuoren valtakunnan!", "Sapelit naulaan, äänet uurnaan!"],
+    nuoret: ["Nuori valtakunta tarvitsee nuoria voimia!", "Uusi aamu koittaa Suomelle!", "Nuoruus vaaliin, vanhuus vauhtiin!"],
+  },
+  1920: {
+    tyo: ["Työ ja leipä jokaiselle kansalaiselle!", "Vasara laulaa, tehdas soi!", "Hihat käärittyinä vaaliin!"],
+    koulutus: ["Oppivelvollisuus – sivistyksen perustus!", "Valoa, tietoa, taitoa!", "Aapinen auki, vaaliuurnat auki!"],
+    koti: ["Jokaiselle perheelle valoisa koti!", "Oma koti – onnen tyyssija!", "Kukat ikkunalle, kodin asiat eduskuntaan!"],
+    terveys: ["Terve kansa – vapaa kansa!", "Sairaala joka pitäjään!", "Raitis ilma, raikas vaali!"],
+    luonto: ["Maa ja metsä Suomen kansan turvana!", "Peltoja raivaten kohti valoa!", "Heinäkuhilaat pystyyn, äänet uurnaan!"],
+    tasaarvo: ["Kaupungin ja maaseudun kansalle sama oikeus!", "Kaupunki ja maaseutu käsi kädessä!", "Herra, renki, piika – kaikilla yksi ääni!"],
+    rauha: ["Laillisuus ja kansanvalta – Suomen tie!", "Rauhan työtä rakentaen!", "Vaalilippu painaa enemmän kuin kivääri!"],
+    nuoret: ["Nouseva polvi rakentaa Suomen!", "Aurinko nousee nuorelle Suomelle!", "Jazz soikoon, kunhan vaaliin ehditään!"],
+  },
+  1930: {
+    tyo: ["Työtä jokaiselle, joka tahtoo tehdä!", "Tehtaat käyntiin, pellot kukoistamaan!", "Lama pois, leipä pöytään!"],
+    koulutus: ["Sivistyksen puolesta – tietämättömyyttä vastaan!", "Jokaiselle lapselle kirja ja koulu!", "Muista! Viisas valitsee viisaasti!"],
+    koti: ["Suomen kodin puolesta!", "Kodin lämpöä pakkasen keskelle!", "Kotiin lämpöä, lamalle lähtöpassit!"],
+    terveys: ["Terve kansa kestää koettelemukset!", "Neuvola jokaiselle äidille!", "Urheiluväki, vaaliin juoksujalkaa!"],
+    luonto: ["Suomen metsät Suomen vauraudeksi!", "Kotiseudun kauneus tuleville polville!", "Tervaa, tukkia ja toivoa!"],
+    tasaarvo: ["Oikeutta kaikille kansankerroksille!", "Yhteinen kansa, yhteinen tulevaisuus!", "Muista! Suutarin ääni painaa yhtä paljon kuin pankkiirin!"],
+    rauha: ["Kansanvallan ja lain puolesta!", "Rauhan tie on Suomen tie!", "Seis! Rauha ensin, riidat jälkeen!"],
+    nuoret: ["Nuoret voimat isänmaan työhön!", "Nuori Suomi kohti valoa!", "Polkupyörällä vaaleihin, vauhdilla huomiseen!"],
+  },
+  1940: {
+    tyo: ["Jälleenrakennus vaatii jokaisen kädet!", "Työn kautta uuteen nousuun!", "Lapio käteen, ääni uurnaan!"],
+    koulutus: ["Sivistys on jälleenrakennuksen perusta!", "Ammattitaitoa nuorille, toivoa kaikille!", "Kynä on kevyempi kuin kuokka – tarvitaan molempia!"],
+    koti: ["Oma koti jokaiselle perheelle – myös siirtoväelle!", "Rintamamiestalo, perunamaa ja onnellinen perhe!", "Ensin katto, sitten kahvi – korvikkeesta oikeaan!"],
+    terveys: ["Kansan terveys jälleenrakennuksen voimaksi!", "Maitoa lapsille, lääkäri lähelle!", "Vitamiineja kansalle – hyvää mieltä kaupan päälle!"],
+    luonto: ["Suomen metsä – kansan kultakaivos!", "Uudet pellot, uudet kodit, uusi toivo!", "Puu kasvaa hitaasti, Suomi nopeasti!"],
+    tasaarvo: ["Naiset jälleenrakennuksen eturiviin!", "Rintamalla rinnakkain, rauhassa rinnakkain!", "Säännöstely koskee leipää, ei oikeutta!"],
+    rauha: ["Pysyvä rauha – Suomen suurin voitto!", "Rauhan aikaa rakentamaan!", "Kivääri vintille, kuokka käteen!"],
+    nuoret: ["Nuoret jälleenrakentajat – teidän on tulevaisuus!", "Valoisa huominen sotien jälkeen!", "Tanssilavalta vaaliuurnalle!"],
+  },
+  1950: {
+    tyo: ["Ahkera kansa – vauras maa!", "Tehdas, talo ja turvattu toimeentulo!", "Tyhjä kukkaro täyteen – rakennetaan!"],
+    koulutus: ["Kansakoulusta korkeakouluun – lahjakkuus esiin!", "Kirjasto joka kylään, lukutaito joka kotiin!", "Läksyt luettu? Sitten vaaliin!"],
+    koti: ["Koti, työ ja turva jokaiselle perheelle!", "Valoisa koti, vehreä piha, vapaa tulevaisuus!", "Sauna lämpiää, koti kohenee!"],
+    terveys: ["Kansanterveys kansakunnan voimavaraksi!", "Terveitä lapsia, tyytyväisiä vanhuksia!", "Tervettä järkeä – ja terveitä hampaita!"],
+    luonto: ["Suomen luonto – suomalaisen perintö!", "Puhtaat vedet, vihreät metsät, vauras maa!", "Kalaa järvestä, voimaa vaaleista!"],
+    tasaarvo: ["Yksi kansa – yhteinen tulevaisuus!", "Kaupunki ja maaseutu yhteistyössä!", "Sama palkka samasta työstä – ja sama kahvitauko!"],
+    rauha: ["Rauhan ja turvallisuuden puolesta!", "Turvallinen huominen, rauhallinen koti!", "Rauhallisesti, rakentaen, reippaasti!"],
+    nuoret: ["Nuoruus rakentaa, kokemus ohjaa!", "Uusi polvi, uusi nousu!", "Rokki soikoon – nuoret vaaleihin!"],
+  },
+  1960: {
+    tyo: ["Työllisyys – turvallisuus – tasapuolisuus", "Uusia työpaikkoja kasvavalle Suomelle", "Työtä tarjolla – tekijä löytyy"],
+    koulutus: ["Koulutus on paras sijoitus", "Peruskoulu kaikille lapsille", "Lukio kotikulmille, maailma auki!"],
+    koti: ["Jokaiselle perheelle oma asunto", "Uusi lähiö, uusi koti, uusi alku", "Lisää neliöitä, vähemmän ahtautta!"],
+    terveys: ["Terveydenhuolto kuuluu kaikille", "Sairausvakuutus turvaa arjen", "Terve mieli – terve valinta"],
+    luonto: ["Puhtaat vedet tuleville polville", "Mökki, järvi ja hiljaisuus – Suomen rikkaus", "Järvet puhtaiksi, saunat lämpimiksi!"],
+    tasaarvo: ["Tasa-arvo ei ole lahja – se on oikeus", "Mahdollisuudet kaikille asuinpaikasta riippumatta", "Sama palkka – oli haalari tai hame!"],
+    rauha: ["Rauha – vapaus – turvallisuus", "Hyvät naapurit, turvallinen huominen", "Rauha kotona, rauha maailmalla"],
+    nuoret: ["Nuoret mukaan päättämään", "Tulevaisuus on nuorten", "Twistiä ja tulevaisuutta!"],
+  },
+  1970: {
+    tyo: ["Työ on oikeus, ei armopala", "Työtä kotiseudulla – ei muuttokuormaa Ruotsiin", "Ahkeruus palkitaan – kunhan palkka maksetaan!"],
+    koulutus: ["Peruskoulu – samat mahdollisuudet kaikille", "Koulutus kantaa, sivistys siivittää", "Viisas kysyy, viisaampi äänestää"],
+    koti: ["Asunto on perusoikeus", "Päivähoitoa jokaiselle lapselle", "Lähiöön leikkipuisto, isälle kahvitauko"],
+    terveys: ["Terveyskeskus jokaiseen kuntaan", "Terve kansa – hyvinvoiva Suomi", "Hölkkää, äänestä, voi hyvin!"],
+    luonto: ["Luonto ei ole kauppatavaraa", "Puhtaat järvet – yhteinen perintömme", "Älä roskaa – äänestä!"],
+    tasaarvo: ["Tasa-arvo – nyt eikä huomenna", "Naiset ja miehet – samat mahdollisuudet", "Puolet vallasta, puolet tiskeistä!"],
+    rauha: ["Rauha on ihmisen ensimmäinen oikeus", "Yhdessä rauhan puolesta", "Rakkautta, ei rakettiaseita!"],
+    nuoret: ["Nuoret päättämään omista asioistaan", "Meidän aikamme on nyt", "Äänestä, niin huomennakin on hauskaa!"],
+  },
+  1980: {
+    tyo: ["Työ on hyvinvoinnin perusta", "Uutta työtä uudella tekniikalla", "Duuni kunniaan!"],
+    koulutus: ["Osaaminen on Suomen tulevaisuus", "Tietokone jokaiseen kouluun", "Viisas valitsee – sinä valitset"],
+    koti: ["Turvallinen arki jokaiselle perheelle", "Kodin asialla – nyt ja huomenna", "Kotona on hyvä – tehdään siitä vielä parempi"],
+    terveys: ["Hyvinvointi kuuluu kaikille", "Terveys on yhteinen asia", "Kunto kohdalleen – valinta kohdalleen"],
+    luonto: ["Puhdas luonto on meidän vastuumme", "Ympäristö on lainassa lapsiltamme", "Happosateelle sateenvarjo – ja ääni!"],
+    tasaarvo: ["Tasa-arvo kuuluu kaikille", "Samat mahdollisuudet, asuit missä tahansa", "Kaikki mukaan – kukaan ei jää kyydistä"],
+    rauha: ["Rauha on tulevaisuuden ehto", "Rauhantyö on arjen työtä", "Kyyhkyset lentoon!"],
+    nuoret: ["Nuorten ääni kuuluu", "Huominen alkaa tänään", "Walkman korville, ääni uurnaan!"],
+  },
+  1990: {
+    tyo: ["Työllisyys ensin", "Lamasta nousuun – yhdessä", "Työtä tehdään, ei odotella!"],
+    koulutus: ["Osaaminen on Suomen vahvuus", "Koulutus avaa ovet Eurooppaan", "Netti kouluihin – ja järki mukaan!"],
+    koti: ["Perhe on yhteiskunnan perusta", "Turvaa arkeen", "Kotiin aikaa, ei pelkkiä laskuja!"],
+    terveys: ["Hyvinvointi ei ole ylellisyyttä", "Huolenpitoa jokaiselle", "Hyvä olo – parempi valinta"],
+    luonto: ["Kestävää kehitystä", "Puhdas Suomi Euroopan sydämeen", "Kierrätä ideat, säästä luonto!"],
+    tasaarvo: ["Ihminen ensin", "Kaikille tilaa, kaikille työtä", "Samassa veneessä – airot jokaiselle!"],
+    rauha: ["Turvallinen Suomi muuttuvassa Euroopassa", "Vakautta ja luottamusta", "Rauhallisesti mutta päättäväisesti"],
+    nuoret: ["Nuorille tulevaisuus", "Usko huomiseen", "Uskalla toivoa!"],
+  },
+  2000: {
+    tyo: ["Työllä on arvo.", "Parempaa työelämää. Meille kaikille.", "Duuni kiittää tekijäänsä."],
+    koulutus: ["Osaaminen ratkaisee.", "Jokaiselle mahdollisuus oppia.", "Opi, kasva, äänestä."],
+    koti: ["Perheiden arki kuntoon.", "Aikaa kotiin.", "Kotiin vähemmän kiirettä, enemmän iloa."],
+    terveys: ["Hoitoa ilman jonoja.", "Välittäminen on voimaa.", "Liiku, lepää, äänestä."],
+    luonto: ["Ilmasto ei odota.", "Puhdas luonto, puhdas omatunto.", "Vähemmän päästöjä, enemmän pyöräilyä."],
+    tasaarvo: ["Reilu Suomi kaikille.", "Kaikki mukaan.", "Euro on euro – kenen tahansa tilillä."],
+    rauha: ["Turvallinen arki.", "Yhteinen Eurooppa, turvallinen Suomi.", "Rauhaa, rakkautta ja reilua kauppaa."],
+    nuoret: ["Nuorten tulevaisuus on meidän vastuumme.", "Huomenna on hyvä päivä.", "Klikkaa itsesi vaaleihin."],
+  },
+  2010: {
+    tyo: ["Jokaiselle työtä. Jokaiselle arvoa.", "Rakennetaan Suomi uuteen nousuun.", "Duunia, ei draamaa."],
+    koulutus: ["Sivistys on Suomen suurin vahvuus.", "Panostetaan osaamiseen.", "Oppiminen on ikuista. #sivistys"],
+    koti: ["Perheiden hyvinvointi ensin.", "Kodit kuntoon, arki helpommaksi.", "Koti on siellä, missä wifi toimii – ja sydän."],
+    terveys: ["Hoito kuuluu jokaiselle.", "Hyvä elämä kaikille ikäpolville.", "Mieli hyvä, ääni annettu."],
+    luonto: ["Ilmastoteot nyt.", "Hiilineutraali Suomi – yhdessä.", "Puu halaa takaisin. #luonto"],
+    tasaarvo: ["Yhdenvertainen Suomi.", "Jokainen on tärkeä.", "Tasa-arvo – love it."],
+    rauha: ["Turvallinen Suomi. Avoin maailma.", "Luottamus rakentaa rauhaa.", "Rauhaa, rakkautta ja reilua peliä."],
+    nuoret: ["Nuoret päättämään tulevaisuudestaan.", "Tulevaisuus tehdään tänään.", "Äänestä – #tulevaisuus kiittää."],
+  },
+};
+
+// Nimirivit. [NIMI] pysyy perusmuodossa, [NUMERO] arvotaan.
+export const NIMIRIVIT = {
+  1900: "Walitsijat! [NIMI] eduskuntaan!",
+  1910: "[NIMI] eduskuntaan! Vetäkää viiva listalle n:o [NUMERO]!",
+  1920: "[NIMI] eduskuntaan! Lista [NUMERO]",
+  1930: "Vaaleihin! [NIMI] – lista n:o [NUMERO]!",
+  1940: "[NIMI] eduskuntaan. [NUMERO].",
+  1950: "Keskitä äänesi: [NIMI] – [NUMERO]",
+  1960: "[NIMI] eduskuntaan",
+  1970: "[ETUNIMI] eduskuntaan numerolla [NUMERO]",
+  1980: "Sinun asiallasi: [NIMI]. [NUMERO]",
+  1990: "Valitse [NIMI]. Numero [NUMERO].",
+  2000: "[NIMI] – arjen asialla. [NUMERO]",
+  2010: "Mennään eteenpäin. [NIMI] [NUMERO]",
+};
+
+// Vuosikymmenet ja niiden julistepohjat (ks. templates.js).
+export const VUOSIKYMMENET = [
+  { vuosi: 1900, otsikko: "1900-luku", kuvaus: "Fraktuurajulistus ja seepiamuotokuva medaljongissa" },
+  { vuosi: 1910, otsikko: "1910-luku", kuvaus: "Punainen julistus, valokuva koristekehyksessä" },
+  { vuosi: 1920, otsikko: "1920-luku", kuvaus: "Punamusta siluetti, säteilevä aurinko, kapeat kirjaimet" },
+  { vuosi: 1930, otsikko: "1930-luku", kuvaus: "Liput vinottain, kolmivärinen valokuvamontaasi" },
+  { vuosi: 1940, otsikko: "1940-luku", kuvaus: "Aamunkoitto pelloilla, rasteroitu ehdokaskuva" },
+  { vuosi: 1950, otsikko: "1950-luku", kuvaus: "Leikattu valokuva väripohjalla, siveltimellä kirjoitettu iskulause" },
+  { vuosi: 1960, otsikko: "1960-luku", kuvaus: "Mustavalkoiset kasvot, iso nimi, numero ympyrässä" },
+  { vuosi: 1970, otsikko: "1970-luku", kuvaus: "Keltainen tai punainen pohja, nimi pienaakkosin, sitaatti" },
+  { vuosi: 1980, otsikko: "1980-luku", kuvaus: "Iskulause värinauhassa, studiokuva, punainen numeropallo" },
+  { vuosi: 1990, otsikko: "1990-luku", kuvaus: "Värikuva studiotaustaa vasten, nimikirjoitus" },
+  { vuosi: 2000, otsikko: "2000-luku", kuvaus: "Valkoinen tausta, irrotettu värikuva, harvennettu ÄÄNESTÄ" },
+  { vuosi: 2010, otsikko: "2010-luku", kuvaus: "Vinot värinauhat, hashtagit, numero laatikossa" },
+];
+
+export const MERKINTA = "Tekoälyavusteinen näyttelyjuliste. Ei todellinen vaalimainos. Vaalimainosnäyttely 2027";

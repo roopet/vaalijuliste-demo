@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Sovellus ei saa ottaa yhteyttä mihinkään muualle kuin omaan kansioonsa. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Tee oma vaalijuliste</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="sovellus">
+
+  <section class="nakyma aktiivinen" id="n-aloitus">
+    <p class="ylaotsikko">Vaalimainosnäyttely 2027</p>
+    <h1>Tee oma vaalijuliste</h1>
+    <p class="johdanto">Valitse vuosikymmen ja teema, niin saat ajan tyyliin sopivan julisteen. Voit liittää siihen oman kuvasi, mutta se ei ole pakollista.</p>
+    <p class="tekoaly">Tässä osiossa käytetään tekoälyn avulla etukäteen laadittuja iskulauseita ja kuvituksia. Ne on tarkistettu, mutta ne eivät ole oikeita historiallisia julisteita.</p>
+    <button class="paa" data-siirry="n-vuosikymmen">Aloita</button>
+  </section>
+
+  <section class="nakyma" id="n-vuosikymmen">
+    <p class="vaihe">1 / 5</p>
+    <h2>Valitse vuosikymmen</h2>
+    <div class="valinnat kortit" id="vuosikymmenet"></div>
+    <div class="alapalkki"><button class="toissij" data-takaisin>Takaisin</button></div>
+  </section>
+
+  <section class="nakyma" id="n-teema">
+    <p class="vaihe">2 / 5</p>
+    <h2>Mistä haluat puhua?</h2>
+    <div class="valinnat ruudukko" id="teemat"></div>
+    <div class="alapalkki"><button class="toissij" data-takaisin>Takaisin</button></div>
+  </section>
+
+  <section class="nakyma" id="n-iskulause">
+    <p class="vaihe">3 / 5</p>
+    <h2>Valitse iskulause</h2>
+    <div class="valinnat lauseet" id="iskulauseet"></div>
+    <div class="alapalkki"><button class="toissij" data-takaisin>Takaisin</button></div>
+  </section>
+
+  <section class="nakyma" id="n-nimi">
+    <p class="vaihe">4 / 5</p>
+    <h2>Laitetaanko julisteeseen nimi?</h2>
+    <p class="johdanto">Nimi ei ole pakollinen. Sitä ei tallenneta eikä lähetetä minnekään.</p>
+    <label class="kentta">Nimi julisteeseen
+      <input id="nimi" type="text" maxlength="28" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="esim. Aino Virtanen">
+    </label>
+    <p class="virhe" id="nimi-virhe" role="alert"></p>
+    <div class="alapalkki">
+      <button class="toissij" data-takaisin>Takaisin</button>
+      <button class="toissij" id="ohita-nimi">Ilman nimeä</button>
+      <button class="paa" id="vahvista-nimi">Jatka</button>
+    </div>
+  </section>
+
+  <section class="nakyma" id="n-kuvakysymys">
+    <p class="vaihe">5 / 5</p>
+    <h2>Haluatko oman kuvasi julisteeseen?</h2>
+    <div class="tietosuoja">
+      <p><strong>Näin kuvaasi käsitellään</strong></p>
+      <ul>
+        <li>Kuva otetaan vasta, kun painat painiketta. Kamera ei kuvaa jatkuvasti.</li>
+        <li>Kuva käsitellään vain tällä laitteella. Sitä ei lähetetä minnekään.</li>
+        <li>Kuvaa ei tallenneta. Se poistuu, kun juliste on tulostettu, kun aloitat alusta tai kun laitetta ei käytetä kahteen minuuttiin.</li>
+        <li>Kuvasta ei tunnisteta henkilöä eikä päätellä mitään sinusta. Ohjelma vain irrottaa sinut taustasta.</li>
+      </ul>
+      <p class="pieni">Rekisterinpitäjä, käsittelyn peruste ja yhteystiedot: <em>[täydennetään tietosuojailmoitukseen]</em></p>
+    </div>
+    <div class="alapalkki">
+      <button class="toissij" data-takaisin>Takaisin</button>
+      <button class="toissij" id="ilman-kuvaa">Ilman kuvaa</button>
+      <button class="paa" id="avaa-kamera">Ota kuva ja liitä se julisteeseen</button>
+    </div>
+  </section>
+
+  <section class="nakyma" id="n-kamera">
+    <h2>Asetu kuvan keskelle</h2>
+    <div class="kamera">
+      <video id="video" playsinline muted></video>
+      <div class="laskuri" id="laskuri" aria-live="assertive"></div>
+    </div>
+    <p class="tila" id="kamera-tila" aria-live="polite"></p>
+    <div class="alapalkki">
+      <button class="toissij" id="peru-kamera">Peruuta</button>
+      <label class="toissij tiedosto" id="testikuva-nappi" hidden>Testikuva tiedostosta<input type="file" id="testikuva" accept="image/*"></label>
+      <button class="paa" id="ota-kuva">Ota kuva</button>
+    </div>
+  </section>
+
+  <section class="nakyma" id="n-esikatselu">
+    <h2>Kelpaako kuva?</h2>
+    <div class="esikatselu"><canvas id="hahmo-esikatselu"></canvas></div>
+    <p class="tila" id="esikatselu-tila" aria-live="polite"></p>
+    <div class="alapalkki">
+      <button class="toissij" id="hylkaa-kuva">Jatka ilman kuvaa</button>
+      <button class="toissij" id="uusi-kuva">Ota uusi</button>
+      <button class="paa" id="hyvaksy-kuva">Hyväksy</button>
+    </div>
+  </section>
+
+  <section class="nakyma" id="n-juliste">
+    <h2>Valmis juliste</h2>
+    <div class="juliste-alue"><canvas id="juliste"></canvas></div>
+    <div class="alapalkki">
+      <button class="toissij" id="alusta">Aloita alusta</button>
+      <button class="toissij" id="vaihda-lause">Vaihda iskulause</button>
+      <button class="paa" id="tulosta">Tulosta</button>
+    </div>
+  </section>
+
+  <section class="nakyma" id="n-kiitos">
+    <h1>Kiitos!</h1>
+    <p class="johdanto">Julisteesi tulostuu. Kuvasi on poistettu tältä laitteelta.</p>
+  </section>
+
+</main>
+<div class="ilmoitus" id="ilmoitus" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
