@@ -31,3 +31,5 @@ Tarvitaan Python 3. Käynnistä `kaynnista.cmd` tai komento `py palvelin.py` ja 
 - Selfie Segmenter -malli (`models/selfie_segmenter.tflite`), Google MediaPipe, Apache License 2.0.
 
 Lisenssin teksti on tiedostossa [`lisenssit/LICENSE-APACHE-2.0.txt`](lisenssit/LICENSE-APACHE-2.0.txt).
+
+Fontit (`fontit/`) ovat SIL Open Font License 1.1 -lisenssin alaisia: UnifrakturMaguntia, Old Standard TT, Anton, Barlow, Barlow Condensed, Libre Franklin, Archivo Black, Inter, Caveat, Yesteryear, Poppins ja Fraunces. Lisenssi ja tekijät ovat jokaisen fontin kansiossa tiedostossa `OFL.txt`. Fontteja ei ole muokattu.

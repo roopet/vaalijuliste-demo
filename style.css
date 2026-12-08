@@ -13,7 +13,7 @@ html, body {
   margin: 0;
   background: var(--paperi);
   color: var(--muste);
-  font: 20px/1.45 "Segoe UI", Arial, sans-serif;
+  font: 20px/1.45 Inter, "Segoe UI", Arial, sans-serif;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -24,8 +24,8 @@ main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 140px; }
 .nakyma.aktiivinen { display: block; animation: esiin .25s ease-out; }
 @keyframes esiin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-h1 { font: 700 clamp(44px, 7vw, 84px)/1.02 "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif; text-transform: uppercase; margin: 8px 0 20px; letter-spacing: .5px; }
-h2 { font: 700 clamp(30px, 4vw, 46px)/1.1 "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif; margin: 6px 0 24px; }
+h1 { font: 700 clamp(44px, 7vw, 84px)/1.02 "Barlow Condensed", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif; text-transform: uppercase; margin: 8px 0 20px; letter-spacing: .5px; }
+h2 { font: 700 clamp(30px, 4vw, 46px)/1.1 "Barlow Condensed", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif; margin: 6px 0 24px; }
 h1:focus, h2:focus { outline: none; }
 
 .ylaotsikko, .vaihe { color: var(--korostus); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 16px; margin: 0; }
@@ -34,7 +34,7 @@ h1:focus, h2:focus { outline: none; }
 .pieni { font-size: 16px; color: var(--himmea); }
 
 button, .tiedosto {
-  font: 700 22px "Segoe UI", Arial, sans-serif;
+  font: 700 22px Inter, "Segoe UI", Arial, sans-serif;
   border-radius: 10px;
   padding: 18px 28px;
   min-height: 64px;
@@ -69,12 +69,12 @@ button:focus-visible, .tiedosto:focus-within { outline: 4px solid #1f6feb; outli
 .kortti:hover, .valinta:hover, .kortti:focus-visible, .valinta:focus-visible { border-color: var(--muste); }
 .kortti canvas { width: 100%; height: auto; aspect-ratio: 1240 / 1754; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
 .kortti strong { font-size: 28px; }
-.kortti span { font: 400 18px/1.35 "Segoe UI", Arial, sans-serif; color: var(--himmea); }
+.kortti span { font: 400 18px/1.35 Inter, "Segoe UI", Arial, sans-serif; color: var(--himmea); }
 .lause small { color: var(--korostus); text-transform: uppercase; letter-spacing: 1px; font-size: 15px; }
 .lause span { font-size: 28px; line-height: 1.25; }
 
 .kentta { display: flex; flex-direction: column; gap: 8px; font-weight: 700; max-width: 640px; }
-.kentta input { font: 400 30px "Segoe UI", Arial, sans-serif; padding: 16px; border: 2px solid var(--muste); border-radius: 10px; background: var(--pinta); -webkit-user-select: text; user-select: text; }
+.kentta input { font: 400 30px Inter, "Segoe UI", Arial, sans-serif; padding: 16px; border: 2px solid var(--muste); border-radius: 10px; background: var(--pinta); -webkit-user-select: text; user-select: text; }
 .virhe { color: #a3160c; font-weight: 700; min-height: 1.5em; }
 
 .tietosuoja { background: var(--pinta); border: 2px solid var(--raja); border-radius: 10px; padding: 18px 24px; max-width: 760px; }
@@ -83,7 +83,7 @@ button:focus-visible, .tiedosto:focus-within { outline: 4px solid #1f6feb; outli
 
 .kamera { position: relative; max-width: 760px; aspect-ratio: 4 / 3; background: #222; border-radius: 10px; overflow: hidden; }
 .kamera video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-.laskuri { position: absolute; inset: 0; display: grid; place-items: center; font: 700 200px "Bahnschrift Condensed", Impact, sans-serif; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.6); pointer-events: none; }
+.laskuri { position: absolute; inset: 0; display: grid; place-items: center; font: 700 200px "Barlow Condensed", "Bahnschrift Condensed", Impact, sans-serif; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.6); pointer-events: none; }
 .tila { min-height: 1.5em; color: var(--himmea); }
 
 .esikatselu { max-width: 520px; background: repeating-conic-gradient(#ddd 0 25%, #f4f4f4 0 50%) 0 0 / 24px 24px; border-radius: 10px; padding: 12px; }

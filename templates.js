@@ -8,18 +8,21 @@ import { taustakuva, tekstikuva } from "./taustat.js";
 export const LEVEYS = 1240; // A4 150 dpi
 export const KORKEUS = 1754;
 
-const KAPEA = '"Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif';
-const RASKAS = '"Arial Black", "Segoe UI Black", Impact, sans-serif';
-const PERUS = '"Segoe UI", Arial, sans-serif';
-const KASIALA = '"Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive';
-const FRAKTUURA = '"Old English Text MT", "UnifrakturMaguntia", Georgia, serif';
-const ANTIIKVA = '"Book Antiqua", "Palatino Linotype", Georgia, serif';
-const TIIVIS = 'Haettenschweiler, "Bernard MT Condensed", Impact, "Bahnschrift Condensed", sans-serif';
-const RASKAS_KAPEA = '"Franklin Gothic Heavy", "Arial Black", Impact, sans-serif';
-const PENSSELI = '"Brush Script MT", "Segoe Script", cursive';
-const PYOREA = '"Cooper Black", "Arial Rounded MT Bold", "Arial Black", serif';
-const GEOMETRINEN = '"Century Gothic", "Futura", "Segoe UI", sans-serif';
+// Fontit ovat kansiossa fontit/ (ks. fontit.js). Ensimmäinen nimi on oma fontti, loput varafontteja.
+// Times New Roman on kaikissa Windows- ja Mac-koneissa, joten sitä ei ole kansiossa.
+const KAPEA = '"Barlow Condensed", "Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif';
+const RASKAS = '"Archivo Black", "Arial Black", Impact, sans-serif';
+const PERUS = 'Inter, "Segoe UI", Arial, sans-serif';
+const KASIALA = 'Caveat, "Segoe Script", cursive';
+const FRAKTUURA = 'UnifrakturMaguntia, "Old English Text MT", Georgia, serif';
+const ANTIIKVA = '"Old Standard TT", "Book Antiqua", Georgia, serif';
+const TIIVIS = 'Anton, Haettenschweiler, Impact, sans-serif';
+const RASKAS_KAPEA = '"Libre Franklin", "Franklin Gothic Heavy", "Arial Black", Impact, sans-serif';
+const PENSSELI = 'Yesteryear, "Brush Script MT", cursive';
+const PYOREA = '"Fraunces Soft", "Cooper Black", "Arial Black", serif';
+const GEOMETRINEN = 'Poppins, "Century Gothic", sans-serif';
 const KIRJA = '"Times New Roman", Times, serif';
+const LEVEA = `Barlow, ${PERUS}`;
 
 // Teemakohtainen korostusväri. Väreillä ei viitata yksittäisiin puolueisiin.
 const VARIT = {
@@ -868,7 +871,8 @@ function juliste1980(ctx, o) {
 
   ctx.fillStyle = "#141414";
   if (o.nimi) {
-    kirjoita(ctx, o.nimi.toUpperCase(), (k) => `700 ${k}px ${KIRJA}`, 110, 1380, LEVEYS - 360, 150, { max: 110, min: 44, maxRivit: 1, pystyKeskelle: true });
+    // Nimi päättyy ennen numeropalloa (vasen reuna x = 925).
+    kirjoita(ctx, o.nimi.toUpperCase(), (k) => `700 ${k}px ${KIRJA}`, 110, 1380, LEVEYS - 450, 150, { max: 110, min: 44, maxRivit: 1, pystyKeskelle: true });
     ctx.fillStyle = korostus;
     kirjoita(ctx, nimirivi(1980, o.nimi, o.numero), (k) => `700 ${k}px ${GEOMETRINEN}`, 110, 1540, LEVEYS - 220, 70, { max: 44, min: 24, maxRivit: 1 });
   } else {
@@ -946,12 +950,12 @@ function juliste2010(ctx, o) {
   if (o.hahmo) sijoita(ctx, kasittele(o.hahmo, "vari"), { x: 60, y: 160, l: LEVEYS - 120, k: KORKEUS - 160 });
 
   const neon = { tyo: "#ff3d7f", koulutus: "#00c2c7", koti: "#ff8a00", terveys: "#7ddc1f", luonto: "#7ddc1f", tasaarvo: "#ff3d7f", rauha: "#00c2c7", nuoret: "#ff8a00" }[o.teema];
-  nauha(ctx, o.hahmo ? 1180 : 760, -0.12, neon, o.iskulause.toUpperCase(), "#fff", (k) => `${k}px "Segoe UI Black", ${RASKAS}`, 210, o);
-  nauha(ctx, o.hahmo ? 1400 : 1000, -0.12, "#fff", o.nimi ? nimirivi(2010, o.nimi, o.numero) : `Äänestä! ${HASHTAG[o.teema]}`, "#14163a", (k) => `700 ${k}px Bahnschrift, ${PERUS}`, 120);
-  nauha(ctx, o.hahmo ? 1530 : 1130, -0.12, "#14163a", HASHTAG[o.teema], neon, (k) => `700 ${k}px Bahnschrift, ${PERUS}`, 80);
+  nauha(ctx, o.hahmo ? 1180 : 760, -0.12, neon, o.iskulause.toUpperCase(), "#fff", (k) => `900 ${k}px ${PERUS}`, 210, o);
+  nauha(ctx, o.hahmo ? 1400 : 1000, -0.12, "#fff", o.nimi ? nimirivi(2010, o.nimi, o.numero) : `Äänestä! ${HASHTAG[o.teema]}`, "#14163a", (k) => `700 ${k}px ${LEVEA}`, 120);
+  nauha(ctx, o.hahmo ? 1530 : 1130, -0.12, "#14163a", HASHTAG[o.teema], neon, (k) => `700 ${k}px ${LEVEA}`, 80);
 
   ctx.fillStyle = "#fff"; ctx.fillRect(LEVEYS - 300, 80, 220, 220);
-  ctx.fillStyle = korostus; ctx.font = `${String(o.numero).length > 2 ? 120 : 150}px "Segoe UI Black", ${RASKAS}`;
+  ctx.fillStyle = korostus; ctx.font = `900 ${String(o.numero).length > 2 ? 120 : 150}px ${PERUS}`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(o.numero), LEVEYS - 190, 196);
   merkinta(ctx, "rgba(255,255,255,0.8)");
 }

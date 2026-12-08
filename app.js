@@ -5,6 +5,7 @@ import { TEEMAT, TYYLIT, ISKULAUSEET, VUOSIKYMMENET } from "./data.js";
 import { piirraJuliste } from "./templates.js";
 import { lataaSegmentoija, irrotaHenkilo } from "./segmentointi.js";
 import { lataaTaustat, valitseTaustat } from "./taustat.js";
+import { lataaFontit } from "./fontit.js";
 
 const $ = (s) => document.querySelector(s);
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -302,6 +303,7 @@ function kytke() {
   });
 }
 
+await lataaFontit();
 if (TESTISARJA) {
   const maara = await lataaTaustat(TESTISARJA);
   valitseTaustat(TESTISARJA);

@@ -26,6 +26,7 @@ class Kasittelija(http.server.SimpleHTTPRequestHandler):
         ".wasm": "application/wasm",
         ".tflite": "application/octet-stream",
         ".webp": "image/webp",
+        ".ttf": "font/ttf",
     }
 
     def do_GET(self):
