@@ -475,7 +475,7 @@ function juliste1900(ctx, o) {
   ctx.fillStyle = muste;
   ctx.font = `700 38px ${ANTIIKVA}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
   ctx.fillText("S U O M E N   K A N S A L A I S E T !", LEVEYS / 2, 112);
-  kirjoita(ctx, o.iskulause, (k) => `${k}px ${FRAKTUURA}`, 110, 175, LEVEYS - 220, 400,
+  iskulause(ctx, o, o.iskulause, (k) => `${k}px ${FRAKTUURA}`, 110, 175, LEVEYS - 220, 400,
     { max: 140, min: 56, riviväli: 1.1, maxRivit: 3, tasaus: "center", pystyKeskelle: true });
   koriste(ctx, 610, muste);
 
@@ -527,7 +527,7 @@ function juliste1910(ctx, o) {
   ctx.lineWidth = 3; ctx.strokeRect(74, 74, LEVEYS - 148, KORKEUS - 148);
 
   ctx.fillStyle = pun;
-  kirjoita(ctx, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, 110, 110, LEVEYS - 220, 400,
+  iskulause(ctx, o, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, 110, 110, LEVEYS - 220, 400,
     { max: 170, min: 60, riviväli: 1.0, maxRivit: 3, tasaus: "center", pystyKeskelle: true });
   ctx.fillRect(110, 540, LEVEYS - 220, 8);
 
@@ -602,7 +602,7 @@ function juliste1930(ctx, o) {
 
   ctx.fillStyle = "#141414"; ctx.fillRect(0, 1330, LEVEYS, 300);
   ctx.fillStyle = pv === "#ffffff" ? pv : "#f1e6cc";
-  kirjoita(ctx, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, 80, 1345, LEVEYS - 160, 270,
+  iskulause(ctx, o, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, 80, 1345, LEVEYS - 160, 270,
     { max: 150, min: 50, riviväli: 1.0, maxRivit: 3, tasaus: "center", pystyKeskelle: true });
   ctx.fillStyle = korostus;
   const rivi = o.nimi ? nimirivi(1930, o.nimi, o.numero) : `Lista n:o ${o.numero}!`;
@@ -663,7 +663,7 @@ function piirraTeksti1940(ctx, o) {
     ctx.restore();
   }
   ctx.fillStyle = "#2b211c";
-  kirjoita(ctx, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, tekstiX, 1190, tekstiL, 300,
+  iskulause(ctx, o, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, tekstiX, 1190, tekstiL, 300,
     { max: 130, min: 48, riviväli: 1.0, maxRivit: 4, tasaus: o.hahmo ? "left" : "center", pystyKeskelle: true });
   ctx.fillStyle = "#b5321f";
   const rivi = o.nimi ? nimirivi(1940, o.nimi, o.numero) : `Lista n:o ${o.numero}.`;
@@ -707,7 +707,7 @@ function juliste1950(ctx, o) {
   ctx.translate(0, 0); ctx.rotate(-0.04);
   ctx.fillStyle = "#fff";
   ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
-  kirjoita(ctx, o.iskulause, (k) => `${k}px ${PENSSELI}`, 70, 90, LEVEYS - 140, 300,
+  iskulause(ctx, o, o.iskulause, (k) => `${k}px ${PENSSELI}`, 70, 90, LEVEYS - 140, 300,
     { max: 150, min: 56, riviväli: 1.0, maxRivit: 3, tasaus: "center", pystyKeskelle: true });
   ctx.restore();
 
