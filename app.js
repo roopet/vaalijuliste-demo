@@ -6,6 +6,7 @@ import { piirraJuliste } from "./templates.js";
 import { lataaSegmentoija, irrotaHenkilo } from "./segmentointi.js";
 import { lataaTaustat, valitseTaustat } from "./taustat.js";
 import { lataaFontit } from "./fontit.js";
+import { vapauta } from "./kuvankasittely.js";
 
 const $ = (s) => document.querySelector(s);
 const DEV = new URLSearchParams(location.search).has("dev");
@@ -178,6 +179,7 @@ async function kasitteleKuva(lahde) {
 }
 
 function vapautaHahmo() {
+  vapauta(tila.hahmo); // tasoitettu kopio
   if (tila.hahmo) tila.hahmo.width = 0;
   tila.hahmo = null;
 }

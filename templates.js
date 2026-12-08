@@ -4,6 +4,7 @@
 
 import { MERKINTA, NIMIRIVIT } from "./data.js";
 import { taustakuva, tekstikuva } from "./taustat.js";
+import { valmistele, seepiavedos, litografia, rasteri, savykartta, varisavy, hehku, valoreuna } from "./kuvankasittely.js";
 
 export const LEVEYS = 1240; // A4 150 dpi
 export const KORKEUS = 1754;
@@ -184,34 +185,16 @@ export function nimirivi(vuosi, nimi, numero) {
   return NIMIRIVIT[vuosi].replace("[NIMI]", nimi).replace("[ETUNIMI]", etunimi).replace("[NUMERO]", numero);
 }
 
-// Valokuvan käsittelyt. "hahmo" on canvas, jossa henkilö on irrotettu (alfa = maski).
-function kasittele(hahmo, tapa, vari) {
+// Hahmo yhtenä värinä (1920-luvun siluetti, leikkausreunat). "hahmo" on canvas, jossa alfa = maski.
+// Muut valokuvan käsittelyt ovat tiedostossa kuvankasittely.js.
+function siluetti(hahmo, vari) {
   const c = document.createElement("canvas");
   c.width = hahmo.width; c.height = hahmo.height;
   const x = c.getContext("2d");
-  if (tapa === "siluetti") {
-    x.drawImage(hahmo, 0, 0);
-    x.globalCompositeOperation = "source-in";
-    x.fillStyle = vari;
-    x.fillRect(0, 0, c.width, c.height);
-  } else if (tapa === "seepia") {
-    x.filter = "grayscale(1) sepia(0.9) contrast(1.15) brightness(1.02)";
-    x.drawImage(hahmo, 0, 0);
-  } else if (tapa === "mustavalko") {
-    x.filter = "grayscale(1) contrast(1.55) brightness(1.05)";
-    x.drawImage(hahmo, 0, 0);
-    x.filter = "none";
-    // karkea filmirae
-    const r = satunnainen(3);
-    x.globalCompositeOperation = "source-atop";
-    for (let i = 0; i < c.width * c.height / 60; i++) {
-      x.fillStyle = `rgba(0,0,0,${r() * 0.12})`;
-      x.fillRect(r() * c.width, r() * c.height, 2, 2);
-    }
-  } else {
-    x.filter = "saturate(1.08) contrast(0.96) brightness(1.04)";
-    x.drawImage(hahmo, 0, 0);
-  }
+  x.drawImage(hahmo, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = vari;
+  x.fillRect(0, 0, c.width, c.height);
   return c;
 }
 
@@ -226,84 +209,9 @@ function sijoita(ctx, kuva, laatikko, { varjo = null } = {}) {
   return { x, y, w, h };
 }
 
-/* ---------- lisää kuvankäsittelyjä ---------- */
-
-function rgb(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function kopio(kuva) {
-  const c = document.createElement("canvas");
-  c.width = kuva.width; c.height = kuva.height;
-  const x = c.getContext("2d", { willReadFrequently: true });
-  x.drawImage(kuva, 0, 0);
-  return { c, x };
-}
-
-// Kirkkaus porrastetaan väripaletiksi (tumma → vaalea). Läpinäkyvyys säilyy.
-function paletti(kuva, varit, kontrasti = 1.35) {
-  const { c, x } = kopio(kuva);
-  const id = x.getImageData(0, 0, c.width, c.height);
-  const d = id.data, p = varit.map(rgb), n = p.length;
-  for (let i = 0; i < d.length; i += 4) {
-    if (!d[i + 3]) continue;
-    let l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
-    l = Math.min(1, Math.max(0, (l - 0.5) * kontrasti + 0.5));
-    const v = p[Math.min(n - 1, Math.floor(l * n))];
-    d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2];
-  }
-  x.putImageData(id, 0, 0);
-  return c;
-}
-
-// Kaksisävy: liukuma tummasta vaaleaan värisävyyn.
-function kaksisavy(kuva, tumma, vaalea, kontrasti = 1.3) {
-  const { c, x } = kopio(kuva);
-  const id = x.getImageData(0, 0, c.width, c.height);
-  const d = id.data, a = rgb(tumma), b = rgb(vaalea);
-  for (let i = 0; i < d.length; i += 4) {
-    if (!d[i + 3]) continue;
-    let l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
-    l = Math.min(1, Math.max(0, (l - 0.5) * kontrasti + 0.5));
-    for (let k = 0; k < 3; k++) d[i + k] = a[k] + (b[k] - a[k]) * l;
-  }
-  x.putImageData(id, 0, 0);
-  return c;
-}
-
-// Sanomalehtirasteri: kuva pisteinä.
-function rasteri(kuva, muste = "#161616") {
-  const { c: s, x: sx } = kopio(kuva);
-  const w = s.width, h = s.height, d = sx.getImageData(0, 0, w, h).data;
-  const solu = Math.max(4, Math.round(w / 120));
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const x = c.getContext("2d");
-  x.fillStyle = muste;
-  for (let y = 0; y < h; y += solu) for (let xx = 0; xx < w; xx += solu) {
-    const px = Math.min(w - 1, xx + (solu >> 1)), py = Math.min(h - 1, y + (solu >> 1)), i = (py * w + px) * 4;
-    const a = d[i + 3] / 255;
-    if (a < 0.15) continue;
-    let l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
-    l = Math.min(1, Math.max(0, (Math.pow(l, 0.75) - 0.5) * 1.3 + 0.5));
-    const r = solu * Math.sqrt((1 - l) / Math.PI) * 1.05; // pisteen pinta-ala vastaa tummuutta
-    if (r < 0.5) continue;
-    x.globalAlpha = a;
-    x.beginPath(); x.arc(xx + solu / 2, y + solu / 2, r, 0, Math.PI * 2); x.fill();
-  }
-  s.width = 0;
-  return c;
-}
-
-function suodin(kuva, filter) {
-  const c = document.createElement("canvas"); c.width = kuva.width; c.height = kuva.height;
-  const x = c.getContext("2d"); x.filter = filter; x.drawImage(kuva, 0, 0);
-  return c;
-}
-
 // Valkoinen ääriviiva leikatun kuvan ympärille (kuin saksilla leikattu valokuva).
 function reunus(ctx, kuva, p, vari = "#fff", paksuus = 10) {
-  const s = kasittele(kuva, "siluetti", vari);
+  const s = siluetti(kuva, vari);
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * Math.PI * 2;
     ctx.drawImage(s, p.x + Math.cos(a) * paksuus, p.y + Math.sin(a) * paksuus, p.w, p.h);
@@ -377,11 +285,11 @@ function juliste1920(ctx, o) {
 
   const alue = { x: 140, y: 230, l: LEVEYS - 280, k: 950 };
   if (o.hahmo) {
-    const siluetti = kasittele(o.hahmo, "siluetti", korostus);
-    const varjo = kasittele(o.hahmo, "siluetti", "#141414");
-    const p = sijoita(ctx, siluetti, alue);
+    const kuva = siluetti(o.hahmo, korostus);
+    const varjo = siluetti(o.hahmo, "#141414");
+    const p = sijoita(ctx, kuva, alue);
     ctx.drawImage(varjo, p.x + 16, p.y + 10, p.w, p.h);
-    ctx.drawImage(siluetti, p.x, p.y, p.w, p.h);
+    ctx.drawImage(kuva, p.x, p.y, p.w, p.h);
   } else if (!kuvitus) {
     // lippu tangossa ilman kuvaa
     ctx.save();
@@ -437,7 +345,10 @@ function juliste1960(ctx, o) {
       ctx.fillStyle = g; ctx.fillRect(110, 110, LEVEYS - 220, 970);
     }
     ctx.save(); ctx.beginPath(); ctx.rect(110, 110, LEVEYS - 220, 970); ctx.clip();
-    sijoita(ctx, kasittele(o.hahmo, "mustavalko"), { x: 110, y: 150, l: LEVEYS - 220, k: 930 });
+    // offsetpainon mustavalko: pehmeä kontrasti, hieno rae
+    const kuva = savykartta(valmistele(o.hahmo), [[0, "#121212"], [0.5, "#77746f"], [1, "#f4f2ec"]],
+      { tavoite: 0.47, gammaRaja: [0.75, 1.25], kontrasti: 1.12, rae: 0.06, pehmennys: 0.6 });
+    sijoita(ctx, kuva, { x: 110, y: 150, l: LEVEYS - 220, k: 930 });
     ctx.restore();
 
     ctx.fillStyle = "#111";
@@ -495,7 +406,10 @@ function juliste1990(ctx, o) {
   }
 
   if (o.hahmo) {
-    sijoita(ctx, kasittele(o.hahmo, "vari"), { x: 80, y: 140, l: LEVEYS - 160, k: 1300 }, {
+    // studiokuva: lämmin sävy, pehmeä hehku ja taustavalon heijastus reunoilla
+    const kuva = valoreuna(hehku(varisavy(valmistele(o.hahmo), { kyllaisyys: 1.04, savy: [1.03, 1, 0.97] }), { maara: 0.22 }),
+      "#e8b9d0", { voimakkuus: 0.4 });
+    sijoita(ctx, kuva, { x: 80, y: 140, l: LEVEYS - 160, k: 1300 }, {
       varjo: (c, x, y, w, h) => {
         c.shadowColor = "rgba(20,20,50,0.45)"; c.shadowBlur = 40; c.shadowOffsetX = 14; c.shadowOffsetY = 10;
         c.drawImage(o.hahmo, x, y, w, h);
@@ -570,8 +484,11 @@ function juliste1900(ctx, o) {
   ctx.save();
   ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
   if (o.hahmo) {
-    ctx.fillStyle = "#d9c08c"; ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
-    sijoita(ctx, kasittele(o.hahmo, "seepia"), { x: cx - rx, y: cy - ry + 30, l: rx * 2, k: ry * 2 - 30 });
+    // ateljeen tausta haalistuu reunoilla paperiin kuten vinjetoidussa muotokuvassa
+    const tausta = ctx.createRadialGradient(cx, cy - 60, 40, cx, cy, ry);
+    tausta.addColorStop(0, "#c2a470"); tausta.addColorStop(1, "#e6d3a3");
+    ctx.fillStyle = tausta; ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+    sijoita(ctx, seepiavedos(valmistele(o.hahmo), { paperi: "#e9d7a8" }), { x: cx - rx, y: cy - ry + 20, l: rx * 2, k: ry * 2 - 20 });
   } else if (taustakuva("1900-kuvitus", o.teema)) {
     peita(ctx, taustakuva("1900-kuvitus", o.teema), cx - rx, cy - ry, rx * 2, ry * 2);
   } else {
@@ -622,8 +539,10 @@ function juliste1910(ctx, o) {
     ctx.lineWidth = 2; ctx.strokeRect(kx + 14, ky + 14, kl - 28, kk - 28);
     const cx = kx + kl / 2, cy = ky + kk / 2, rx = 225, ry = 285;
     ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = "#cdb88f"; ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
-    sijoita(ctx, kasittele(o.hahmo, "seepia"), { x: cx - rx, y: cy - ry + 20, l: rx * 2, k: ry * 2 - 20 });
+    const tausta = ctx.createRadialGradient(cx, cy - 50, 40, cx, cy, ry);
+    tausta.addColorStop(0, "#c7ab7b"); tausta.addColorStop(1, "#e8d7b2");
+    ctx.fillStyle = tausta; ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+    sijoita(ctx, seepiavedos(valmistele(o.hahmo), { paperi: "#ecdcb8" }), { x: cx - rx, y: cy - ry + 20, l: rx * 2, k: ry * 2 - 20 });
     ctx.restore();
     ctx.lineWidth = 3; ctx.strokeStyle = "#1c1712"; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
     for (const [x, y] of [[kx + 34, ky + 34], [kx + kl - 34, ky + 34], [kx + 34, ky + kk - 34], [kx + kl - 34, ky + kk - 34]]) {
@@ -671,7 +590,7 @@ function juliste1930(ctx, o) {
   liput.forEach(([x, y, a, p, l], i) => lippu(ctx, x, y, a, p, l, i % 2 ? "#141414" : korostus));
 
   if (o.hahmo) {
-    const kuva = paletti(o.hahmo, ["#141414", korostus, pv === "#ffffff" ? pv : "#f1e6cc"], 1.5);
+    const kuva = litografia(valmistele(o.hahmo), ["#141414", korostus, pv === "#ffffff" ? pv : "#f1e6cc"]);
     const p = sijainti(kuva, { x: 470, y: 330, l: 720, k: 1000 });
     reunus(ctx, o.hahmo, p, "#141414", 8);
     ctx.drawImage(kuva, p.x, p.y, p.w, p.h);
@@ -737,9 +656,10 @@ function piirraTeksti1940(ctx, o) {
     const kx = 110, ky = 860, kl = 460, kk = 560;
     ctx.save(); ctx.translate(kx + kl / 2, ky + kk / 2); ctx.rotate(-0.025);
     ctx.fillStyle = "#fbf8f0"; ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 18; ctx.fillRect(-kl / 2 - 18, -kk / 2 - 18, kl + 36, kk + 36);
-    ctx.shadowColor = "transparent"; ctx.fillStyle = "#d8d6d0"; ctx.fillRect(-kl / 2, -kk / 2, kl, kk);
+    ctx.shadowColor = "transparent"; ctx.fillStyle = "#e4dac4"; ctx.fillRect(-kl / 2, -kk / 2, kl, kk);
     ctx.beginPath(); ctx.rect(-kl / 2, -kk / 2, kl, kk); ctx.clip();
-    sijoita(ctx, rasteri(o.hahmo), { x: -kl / 2, y: -kk / 2 + 30, l: kl, k: kk - 30 });
+    // sanomalehtirasteri lämpimällä sanomalehtipaperilla
+    sijoita(ctx, rasteri(valmistele(o.hahmo), { pisteita: 75, muste: "#241c17", paperi: "#f1e8d4" }), { x: -kl / 2, y: -kk / 2 + 30, l: kl, k: kk - 30 });
     ctx.restore();
   }
   ctx.fillStyle = "#2b211c";
@@ -769,7 +689,7 @@ function juliste1950(ctx, o) {
   }
 
   if (o.hahmo) {
-    const kuva = suodin(o.hahmo, "grayscale(1) contrast(1.25) brightness(1.08)");
+    const kuva = rasteri(valmistele(o.hahmo), { pisteita: 110, muste: "#151210", paperi: "#f6f2e8" }); // aikakauslehden hieno rasteri
     const p = sijainti(kuva, { x: 140, y: 360, l: LEVEYS - 280, k: 1060 });
     reunus(ctx, o.hahmo, p, "#fff", 12);
     ctx.drawImage(kuva, p.x, p.y, p.w, p.h);
@@ -810,9 +730,12 @@ function juliste1970(ctx, o) {
   ctx.fillStyle = pohja; ctx.fillRect(0, 0, LEVEYS, KORKEUS);
 
   if (o.hahmo) {
-    const kuva = suodin(o.hahmo, "grayscale(1) contrast(1.6) brightness(1.05)");
+    // kova mustavalko painetaan väripohjan päälle: vaaleat kohdat saavat pohjan värin
+    const kuva = savykartta(valmistele(o.hahmo), [[0, "#141414"], [1, "#ffffff"]],
+      { tavoite: 0.6, gammaRaja: [0.55, 1.3], kontrasti: 1.7, rae: 0.08, pehmennys: 0.8 });
     const p = sijainti(kuva, { x: 420, y: 330, l: 820, k: 1120 });
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, LEVEYS, 1450); ctx.clip();
+    ctx.globalCompositeOperation = "multiply";
     ctx.drawImage(kuva, LEVEYS - p.w + 40, 1450 - p.h, p.w, p.h);
     ctx.restore();
   }
@@ -865,7 +788,9 @@ function juliste1980(ctx, o) {
     ctx.fillStyle = g; ctx.fillRect(170, 470, LEVEYS - 340, 860);
   }
   ctx.save(); ctx.beginPath(); ctx.rect(170, 470, LEVEYS - 340, 860); ctx.clip();
-  sijoita(ctx, suodin(o.hahmo, "saturate(0.75) contrast(1.08)"), { x: 170, y: 520, l: LEVEYS - 340, k: 810 });
+  // haalistunut värivedos: vaaleammat tummat sävyt, lämmin sävy, vähemmän kylläisyyttä, rae
+  const kuva = varisavy(valmistele(o.hahmo), { kyllaisyys: 0.72, kontrasti: 0.94, nosto: 0.07, savy: [1.04, 0.99, 0.93], rae: 0.05, pehmennys: 0.5 });
+  sijoita(ctx, valoreuna(kuva, "#9db0c8", { voimakkuus: 0.3 }), { x: 170, y: 520, l: LEVEYS - 340, k: 810 });
   ctx.restore();
   ympyranumero(ctx, LEVEYS - 200, 1330, 115, o.numero, "#d0021b", "#fff", "#fff", GEOMETRINEN);
 
@@ -892,7 +817,7 @@ function juliste2000(ctx, o) {
   if (o.hahmo) {
     ctx.fillStyle = "rgba(0,0,0,0.08)";
     ctx.beginPath(); ctx.ellipse(LEVEYS / 2, 1230, 380, 40, 0, 0, Math.PI * 2); ctx.fill();
-    sijoita(ctx, kasittele(o.hahmo, "vari"), { x: 120, y: 110, l: LEVEYS - 240, k: 1130 });
+    sijoita(ctx, varisavy(valmistele(o.hahmo), { kyllaisyys: 1.04, kontrasti: 1.03 }), { x: 120, y: 110, l: LEVEYS - 240, k: 1130 });
   } else {
     for (let i = 6; i >= 1; i--) {
       ctx.fillStyle = korostus; ctx.globalAlpha = 0.12 + (6 - i) * 0.13;
@@ -947,9 +872,13 @@ function juliste2010(ctx, o) {
     ctx.fillStyle = valo; ctx.fillRect(0, 0, LEVEYS, KORKEUS);
   }
 
-  if (o.hahmo) sijoita(ctx, kasittele(o.hahmo, "vari"), { x: 60, y: 160, l: LEVEYS - 120, k: KORKEUS - 160 });
-
   const neon = { tyo: "#ff3d7f", koulutus: "#00c2c7", koti: "#ff8a00", terveys: "#7ddc1f", luonto: "#7ddc1f", tasaarvo: "#ff3d7f", rauha: "#00c2c7", nuoret: "#ff8a00" }[o.teema];
+  if (o.hahmo) {
+    // kirkas ja kontrastikas, korostusvärin valo reunoilla
+    const kuva = valoreuna(varisavy(valmistele(o.hahmo), { kyllaisyys: 1.12, kontrasti: 1.1 }), neon, { voimakkuus: 0.55 });
+    // Kuvan alareuna jää iskulausenauhan taakse, jolloin kasvot ovat aina nauhan yläpuolella.
+    sijoita(ctx, kuva, { x: 60, y: 130, l: LEVEYS - 120, k: 1050 });
+  }
   nauha(ctx, o.hahmo ? 1180 : 760, -0.12, neon, o.iskulause.toUpperCase(), "#fff", (k) => `900 ${k}px ${PERUS}`, 210, o);
   nauha(ctx, o.hahmo ? 1400 : 1000, -0.12, "#fff", o.nimi ? nimirivi(2010, o.nimi, o.numero) : `Äänestä! ${HASHTAG[o.teema]}`, "#14163a", (k) => `700 ${k}px ${LEVEA}`, 120);
   nauha(ctx, o.hahmo ? 1530 : 1130, -0.12, "#14163a", HASHTAG[o.teema], neon, (k) => `700 ${k}px ${LEVEA}`, 80);
