@@ -4,7 +4,7 @@
 
 import { MERKINTA, NIMIRIVIT } from "./data.js";
 import { taustakuva, tekstikuva } from "./taustat.js";
-import { valmistele, seepiavedos, litografia, rasteri, savykartta, varisavy, hehku, valoreuna } from "./kuvankasittely.js";
+import { valmistele, seepiavedos, rasteri, savykartta, varisavy, hehku, valoreuna, muotokuva1930 } from "./kuvankasittely.js";
 
 export const LEVEYS = 1240; // A4 150 dpi
 export const KORKEUS = 1754;
@@ -52,6 +52,13 @@ function paperi(ctx, vari, voimakkuus = 0.05) {
 /* ---------- taustakuvat ---------- */
 
 // Täyttää laatikon kuvalla; ylimenevä osa rajataan pois. pysty: 0 = rajaa alhaalta, 1 = ylhäältä.
+// Sovittaa kuvan kokonaan alueeseen (contain), vaakasuunnassa keskelle ja pystysuunnassa kohtaan pysty (0 ylös, 1 alas).
+function mahduta(ctx, kuva, x, y, l, k, pysty = 0.5) {
+  const s = Math.min(l / kuva.naturalWidth, k / kuva.naturalHeight);
+  const w = kuva.naturalWidth * s, h = kuva.naturalHeight * s;
+  ctx.drawImage(kuva, x + (l - w) / 2, y + (k - h) * pysty, w, h);
+}
+
 function peita(ctx, kuva, x, y, l, k, pysty = 0.5) {
   const s = Math.max(l / kuva.naturalWidth, k / kuva.naturalHeight);
   const w = kuva.naturalWidth * s, h = kuva.naturalHeight * s;
@@ -549,11 +556,20 @@ function juliste1910(ctx, o) {
       ctx.fillStyle = pun; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
     }
   } else {
-    // palstoitettu julistusteksti
+    // Kuvalaatta (yksivärinen punainen kirjapainokuva) otsikon alla, jos se on tehty. Kertolasku (multiply)
+    // jättää kuvan valkoisen paperin näkymättömäksi. Sen alla palstoitettu julistusteksti.
+    const laatta = taustakuva("1910-laatta", o.teema);
+    if (laatta) {
+      ctx.save(); ctx.globalCompositeOperation = "multiply";
+      mahduta(ctx, laatta, 210, 572, LEVEYS - 420, 547);
+      ctx.restore();
+    }
+    const y = laatta ? 1135 : 590;
     ctx.fillStyle = pun; ctx.font = `700 46px ${ANTIIKVA}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
-    ctx.fillText("Työväki! Kansalaiset!", LEVEYS / 2, 590);
-    feikkiteksti(ctx, 130, 680, 470, 17, "rgba(176,40,31,0.55)", 11, 30, 21);
-    feikkiteksti(ctx, 640, 680, 470, 17, "rgba(176,40,31,0.55)", 11, 30, 33);
+    ctx.fillText("Työväki! Kansalaiset!", LEVEYS / 2, y);
+    const rivit = laatta ? 3 : 17;
+    feikkiteksti(ctx, 130, y + 62 + (laatta ? 0 : 28), 470, rivit, "rgba(176,40,31,0.55)", 11, 30, 21);
+    feikkiteksti(ctx, 640, y + 62 + (laatta ? 0 : 28), 470, rivit, "rgba(176,40,31,0.55)", 11, 30, 33);
   }
 
   ctx.fillStyle = pun; ctx.fillRect(110, 1290, LEVEYS - 220, 8);
@@ -581,19 +597,39 @@ function lippu(ctx, x, y, kulma, pituus, leveys, vari) {
 function juliste1930(ctx, o) {
   const korostus = VARIT[o.teema];
   const pv = aloitaPaperi(ctx, o, "#efe4cb", 0.05);
-  ctx.save();
-  ctx.fillStyle = korostus;
-  ctx.beginPath(); ctx.moveTo(0, 1250); ctx.lineTo(LEVEYS, 420); ctx.lineTo(LEVEYS, 760); ctx.lineTo(0, 1590); ctx.closePath(); ctx.fill();
-  ctx.restore();
-
-  const liput = o.hahmo ? [[170, 1300, -0.42, 760, 300], [330, 1320, -0.38, 640, 260]] : [[220, 1320, -0.45, 900, 360], [470, 1320, -0.4, 780, 320], [720, 1320, -0.35, 660, 280]];
-  liput.forEach(([x, y, a, p, l], i) => lippu(ctx, x, y, a, p, l, i % 2 ? "#141414" : korostus));
-
+  const paperivari = pv === "#ffffff" ? pv : "#f1e6cc";
+  const kuvitus = !o.hahmo && taustakuva("1930-kuvitus", o.teema);
   if (o.hahmo) {
-    const kuva = litografia(valmistele(o.hahmo), ["#141414", korostus, pv === "#ffffff" ? pv : "#f1e6cc"]);
-    const p = sijainti(kuva, { x: 470, y: 330, l: 720, k: 1000 });
-    reunus(ctx, o.hahmo, p, "#141414", 8);
-    ctx.drawImage(kuva, p.x, p.y, p.w, p.h);
+    // Henkilöjuliste 1930-luvun presidentinvaalien tapaan: retusoitu mustavalkoinen muotokuva studiotaustalla
+    // kovareunaisessa laatikossa väripinnan oikeassa yläkulmassa, vasemmalla iso listanumero ja kuvan alla nimi.
+    // Valo, tausta, sävyt ja rajaus on mitattu Tannerin ja Ukko-Pekan julisteista (TUTKIMUS-1930-MUOTOKUVA.md).
+    ctx.fillStyle = korostus; ctx.fillRect(0, 300, LEVEYS, 1030);
+    const kx = 440, ky = 300, kl = LEVEYS - kx, kk = 760;
+    // Sivuvalon voimakkuus: 0 = kevyt kuten Tannerilla, 1 = voimakas kuten Ukko-Pekalla.
+    const kuva = muotokuva1930(valmistele(o.hahmo), kl, kk, { voimakkuus: 0.5 });
+    ctx.drawImage(kuva, kx, ky);
+    kuva.width = 0;
+    ctx.fillStyle = paperivari; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.font = `120px ${TIIVIS}`; ctx.fillText("LISTA", kx / 2, 500);
+    ctx.font = `90px ${TIIVIS}`; ctx.fillText("N:O", kx / 2, 610);
+    kirjoita(ctx, String(o.numero), (k) => `${k}px ${TIIVIS}`, 30, 640, kx - 60, 400,
+      { max: 360, min: 120, riviväli: 1.0, maxRivit: 1, tasaus: "center" });
+    kirjoita(ctx, o.nimi ? o.nimi.toUpperCase() : "ÄÄNESTÄ!", (k) => `${k}px ${TIIVIS}`, 70, ky + kk + 15, LEVEYS - 140, 1330 - (ky + kk) - 30,
+      { max: 200, min: 60, riviväli: 0.98, maxRivit: 2, pystyKeskelle: true });
+  } else if (kuvitus) {
+    // Ilman kuvaa teeman kivipainokuva otsikon ja iskulausepalkin väliin. Kuvan paperi on valkaistu, joten
+    // kertolasku (multiply) antaa sille julisteen paperin.
+    ctx.save(); ctx.globalCompositeOperation = "multiply";
+    peita(ctx, kuvitus, 0, 300, LEVEYS, 1030);
+    ctx.restore();
+  } else {
+    // Koodilla piirretty vino väriraita ja liput, jos kuvaa ei ole tehty.
+    ctx.save();
+    ctx.fillStyle = korostus;
+    ctx.beginPath(); ctx.moveTo(0, 1250); ctx.lineTo(LEVEYS, 420); ctx.lineTo(LEVEYS, 760); ctx.lineTo(0, 1590); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    [[220, 1320, -0.45, 900, 360], [470, 1320, -0.4, 780, 320], [720, 1320, -0.35, 660, 280]]
+      .forEach(([x, y, a, p, l], i) => lippu(ctx, x, y, a, p, l, i % 2 ? "#141414" : korostus));
   }
 
   ctx.fillStyle = "#141414";
@@ -601,12 +637,15 @@ function juliste1930(ctx, o) {
   ctx.fillText("VAALEIHIN!", 90, 70);
 
   ctx.fillStyle = "#141414"; ctx.fillRect(0, 1330, LEVEYS, 300);
-  ctx.fillStyle = pv === "#ffffff" ? pv : "#f1e6cc";
+  ctx.fillStyle = paperivari;
   iskulause(ctx, o, o.iskulause.toUpperCase(), (k) => `${k}px ${TIIVIS}`, 80, 1345, LEVEYS - 160, 270,
     { max: 150, min: 50, riviväli: 1.0, maxRivit: 3, tasaus: "center", pystyKeskelle: true });
   ctx.fillStyle = korostus;
-  const rivi = o.nimi ? nimirivi(1930, o.nimi, o.numero) : `Lista n:o ${o.numero}!`;
-  kirjoita(ctx, rivi, (k) => `${k}px ${RASKAS_KAPEA}`, 80, 1640, LEVEYS - 160, 60, { max: 48, min: 26, maxRivit: 1, tasaus: "center" });
+  // Henkilöjulisteessa nimi ja listanumero ovat jo isoina väripinnalla, joten alariviä ei tarvita.
+  if (!o.hahmo) {
+    const rivi = o.nimi ? nimirivi(1930, o.nimi, o.numero) : `Lista n:o ${o.numero}!`;
+    kirjoita(ctx, rivi, (k) => `${k}px ${RASKAS_KAPEA}`, 80, 1640, LEVEYS - 160, 60, { max: 48, min: 26, maxRivit: 1, tasaus: "center" });
+  }
   viimeistelePaperi(ctx, o);
   merkinta(ctx, "#3a3a3a");
 }
@@ -741,15 +780,27 @@ function juliste1970(ctx, o) {
   }
 
   ctx.fillStyle = muste;
+  let ylaraja = 80;
   if (o.nimi) {
     const n = kirjoita(ctx, o.nimi.toLowerCase(), (k) => `${k}px ${RASKAS}`, 80, 80, o.hahmo ? 760 : LEVEYS - 160, 300,
       { max: 140, min: 56, riviväli: 0.95, maxRivit: 2 });
     ctx.font = `700 54px ${PERUS}`; ctx.textAlign = "left"; ctx.textBaseline = "top";
     ctx.fillText("eduskuntaan", 86, n.loppuY + 4);
+    ylaraja = n.loppuY + 100;
+  }
+  // Pilapiirros: ilman kuvaa teeman musta viivapiirros painetaan väripohjan päälle (multiply), sitaatti sen alle.
+  // Piirros on rajattu tiiviisti (jalkikasittely "piirros"), joten se sovitetaan alueeseen kokonaisena ja alareunaan.
+  const piirros = !o.hahmo && taustakuva("1970-piirros", o.teema);
+  const pk = piirros ? Math.round(Math.min(720, (1420 - ylaraja) * 0.58)) : 0;
+  if (piirros) {
+    ctx.save(); ctx.globalCompositeOperation = "multiply";
+    mahduta(ctx, piirros, 80, ylaraja, LEVEYS - 160, pk, 1);
+    ctx.restore();
   }
   ctx.fillStyle = muste;
-  iskulause(ctx, o, `”${o.iskulause}”`, (k) => `${k}px ${PYOREA}`, 80, o.hahmo ? 560 : 360, o.hahmo ? 560 : LEVEYS - 160, o.hahmo ? 760 : 1000,
-    { max: o.hahmo ? 96 : 170, min: 40, riviväli: 1.08, maxRivit: o.hahmo ? 7 : 6, pystyKeskelle: true });
+  const sy = o.hahmo ? 560 : piirros ? ylaraja + pk + 30 : 360;
+  iskulause(ctx, o, `”${o.iskulause}”`, (k) => `${k}px ${PYOREA}`, 80, sy, o.hahmo ? 560 : LEVEYS - 160, o.hahmo ? 760 : piirros ? 1420 - sy : 1000,
+    { max: o.hahmo ? 96 : piirros ? 130 : 170, min: 40, riviväli: 1.08, maxRivit: o.hahmo ? 7 : piirros ? 4 : 6, pystyKeskelle: true });
 
   ctx.fillStyle = muste; ctx.fillRect(0, 1450, LEVEYS, 304);
   ympyranumero(ctx, 210, 1590, 115, o.numero, pohja, null, muste);
@@ -819,11 +870,20 @@ function juliste2000(ctx, o) {
     ctx.beginPath(); ctx.ellipse(LEVEYS / 2, 1230, 380, 40, 0, 0, Math.PI * 2); ctx.fill();
     sijoita(ctx, varisavy(valmistele(o.hahmo), { kyllaisyys: 1.04, kontrasti: 1.03 }), { x: 120, y: 110, l: LEVEYS - 240, k: 1130 });
   } else {
-    for (let i = 6; i >= 1; i--) {
-      ctx.fillStyle = korostus; ctx.globalAlpha = 0.12 + (6 - i) * 0.13;
-      ctx.beginPath(); ctx.arc(LEVEYS / 2, 640, i * 80, 0, Math.PI * 2); ctx.fill();
+    // Tunnuskuva: teeman esine valokuvana valkoisella pohjalla. Kertolasku (multiply) sulauttaa kuvan
+    // valkoisen taustan julisteen valkoiseen. Jos teemalle ei ole kuvaa, piirretään teemaväriset ympyrät.
+    const tunnus = taustakuva("2000-tunnus", o.teema);
+    if (tunnus) {
+      ctx.save(); ctx.globalCompositeOperation = "multiply";
+      peita(ctx, tunnus, 120, 130, LEVEYS - 240, 1000);
+      ctx.restore();
+    } else {
+      for (let i = 6; i >= 1; i--) {
+        ctx.fillStyle = korostus; ctx.globalAlpha = 0.12 + (6 - i) * 0.13;
+        ctx.beginPath(); ctx.arc(LEVEYS / 2, 640, i * 80, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
   }
 
   ctx.fillStyle = "#1a1a1a";

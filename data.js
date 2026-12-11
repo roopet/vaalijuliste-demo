@@ -159,7 +159,7 @@ export const VUOSIKYMMENET = [
   { vuosi: 1900, otsikko: "1900-luku", kuvaus: "Fraktuurajulistus ja seepiamuotokuva medaljongissa" },
   { vuosi: 1910, otsikko: "1910-luku", kuvaus: "Punainen julistus, valokuva koristekehyksessä" },
   { vuosi: 1920, otsikko: "1920-luku", kuvaus: "Punamusta siluetti, säteilevä aurinko, kapeat kirjaimet" },
-  { vuosi: 1930, otsikko: "1930-luku", kuvaus: "Liput vinottain, kolmivärinen valokuvamontaasi" },
+  { vuosi: 1930, otsikko: "1930-luku", kuvaus: "Kivipainokuva tai retusoitu muotokuva väripinnalla" },
   { vuosi: 1940, otsikko: "1940-luku", kuvaus: "Aamunkoitto pelloilla, rasteroitu ehdokaskuva" },
   { vuosi: 1950, otsikko: "1950-luku", kuvaus: "Leikattu valokuva väripohjalla, siveltimellä kirjoitettu iskulause" },
   { vuosi: 1960, otsikko: "1960-luku", kuvaus: "Mustavalkoiset kasvot, iso nimi, numero ympyrässä" },
